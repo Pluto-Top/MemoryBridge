@@ -1,7 +1,19 @@
-MemoryBridge 0.2.0 · Windows x64
-The following notices apply to components in the runtime directory. They do
-not select a license for the MemoryBridge project's own sources.
+MemoryBridge 0.5.19 · Windows x64
+MemoryBridge's own sources are licensed under the MIT License (see LICENSE at
+the repository root). The notices below cover third-party sources reused in
+this repository and components distributed with the Windows x64 build.
 
+-------------------------------------------------------------------------------
+scope-recall/scope-recall-hermes (secret scanning primitives)
+https://github.com/scope-recall/scope-recall-hermes
+Reused files (in sync/):
+  - sync/core/secret_patterns.py
+  - sync/core/language_resources.py
+  - sync/prompts/credentials.json
+Copyright (c) 2026 scope-recall contributors
+Distributed under the MIT License. See sync/LICENSE-ScopeRecall for full text.
+
+-------------------------------------------------------------------------------
 SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core,
 SQLitePCLRaw.lib.e_sqlite3 and SQLitePCLRaw.provider.e_sqlite3 2.1.14
 Copyright 2014-2024 SourceGear, LLC
@@ -30,4 +42,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+Portable Windows x64 Distribution Runtimes (release ZIP only)
+The optional portable ZIP additionally bundles official redistributables:
+  - .NET Runtime & Windows Desktop Runtime 10.0.16 (see dotnet/LICENSE.txt
+    and dotnet/ThirdPartyNotices.txt in the portable archive)
+  - CPython 3.14.11 embeddable package (see python/LICENSE.txt in the
+    portable archive)
 

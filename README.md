@@ -176,4 +176,4 @@ MemoryBridge/
 
 Contributions are warmly welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-Licensed under the [MIT License](LICENSE). Third-party sensitive-pattern utilities adapted under MIT are credited in `sync/LICENSE-ScopeRecall` and `notices/`.
+Licensed under the [MIT License](LICENSE). Secret-scanning primitives (`sync/core/secret_patterns.py`, `sync/core/language_resources.py`, and `sync/prompts/credentials.json`) are reused under the MIT License from [`scope-recall/scope-recall-hermes`](https://github.com/scope-recall/scope-recall-hermes); see [`sync/LICENSE-ScopeRecall`](sync/LICENSE-ScopeRecall) and [`notices/ThirdParty.txt`](notices/ThirdParty.txt) for full third-party attribution.

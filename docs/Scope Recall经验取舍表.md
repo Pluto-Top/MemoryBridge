@@ -1,5 +1,7 @@
 ﻿# Scope Recall 经验取舍表
 
+> **说明**：本表记录项目早期需求调研阶段的分析（当时尚未接入现成原型）。后续共享引擎的敏感词与凭据扫描基础模块（`sync/core/secret_patterns.py`、`sync/core/language_resources.py`、`sync/prompts/credentials.json`）实际复用自 MIT 开源项目 [`scope-recall/scope-recall-hermes`](https://github.com/scope-recall/scope-recall-hermes)，完整清单与许可声明见 [`notices/ThirdParty.txt`](../notices/ThirdParty.txt) 与 [`sync/LICENSE-ScopeRecall`](../sync/LICENSE-ScopeRecall)。
+
 第一阶段先用假资料回答两个问题。用户能否把自己选的几句话准确地带到另一个窗口？收回授权后，原客户端还能否取到它曾经读过的内容？
 
 ## 哪些结论可以沿用
