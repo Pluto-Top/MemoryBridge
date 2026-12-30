@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build Cabinet & Desktop
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Run Shared Engine Tests
+        shell: pwsh
+        run: python -I -B -X utf8 sync\test_bridge.py
+
+      - name: Run Phase Relay Tests
+        shell: pwsh
+        run: python -I -B -X utf8 sync\test_phase.py
+
+      - name: Run Mid-Task Checkpoint Tests
+        shell: pwsh
+        run: python -I -B -X utf8 sync\test_checkpoint.py
+
+      - name: Run MCP Server Tests
+        shell: pwsh
+        run: python -I -B -X utf8 sync\test_mcp.py
+
+      - name: Run First-Run Integration Tests
+        shell: pwsh
+        run: python -I -B -X utf8 sync\test_first_run.py
+
+      - name: Run Regression Suites (0.5.9 - 0.5.19 & Completion Guards)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($s in @(
+            'sync\test_review_059.py',
+            'sync\test_review_0510.py',
+            'sync\test_review_0511.py',
+            'sync\test_review_0512.py',
+            'sync\test_review_0513.py',
+            'sync\test_review_0514.py',
+            'sync\test_review_0517.py',
+            'sync\test_review_0519.py',
+            'sync\test_review_guards.py'
+          )) {
+            python -I -B -X utf8 $s
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Run Cabinet Store Tests
+        shell: pwsh
+        run: python -B -m unittest -v cabinet.tests.test_store

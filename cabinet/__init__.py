@@ -1,0 +1,1 @@
+"""MemoryBridge offline desktop edition."""

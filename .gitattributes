@@ -1,0 +1,4 @@
+# Keep byte-verified engine files stable across Windows checkouts.
+sync/**/*.py text eol=lf
+sync/prompts/credentials.json text eol=lf
+sync/LICENSE-ScopeRecall text eol=lf

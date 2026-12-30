@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><ApplicationIcon>Bridge.ico</ApplicationIcon>
+    <AssemblyName>记忆之桥</AssemblyName>
+    <RootNamespace>MemoryBridge.Desktop</RootNamespace>
+    <Version>0.5.19</Version>
+    <Product>MemoryBridge</Product>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <DefineConstants Condition="'$(VerifyUI)'=='true'">$(DefineConstants);CHECK_UI</DefineConstants>
+  </PropertyGroup>
+</Project>
