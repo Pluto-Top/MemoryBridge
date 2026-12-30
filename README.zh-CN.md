@@ -112,3 +112,7 @@ python -I -B -X utf8 sync/bridge.py agent <id> <prompt|answer>
 ## 许可协议
 
 本项目采用 [MIT 协议](LICENSE) 开源。敏感词与凭据扫描基础模块（`sync/core/secret_patterns.py`、`sync/core/language_resources.py`、`sync/prompts/credentials.json`）复用自 MIT 开源项目 [`scope-recall/scope-recall-hermes`](https://github.com/scope-recall/scope-recall-hermes)，完整版权与第三方组件声明见 [`sync/LICENSE-ScopeRecall`](sync/LICENSE-ScopeRecall) 与 [`notices/ThirdParty.txt`](notices/ThirdParty.txt)。
+
+## 协作致谢
+
+本项目由作者主导设计、测试与维护，开发过程中与 **Codex**、**Gemini (Antigravity)**、**DeepSeek** 及 **GitHub Copilot** 协作完成。

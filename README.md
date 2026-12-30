@@ -177,3 +177,7 @@ MemoryBridge/
 Contributions are warmly welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 Licensed under the [MIT License](LICENSE). Secret-scanning primitives (`sync/core/secret_patterns.py`, `sync/core/language_resources.py`, and `sync/prompts/credentials.json`) are reused under the MIT License from [`scope-recall/scope-recall-hermes`](https://github.com/scope-recall/scope-recall-hermes); see [`sync/LICENSE-ScopeRecall`](sync/LICENSE-ScopeRecall) and [`notices/ThirdParty.txt`](notices/ThirdParty.txt) for full third-party attribution.
+
+## Acknowledgements
+
+Built collaboratively with AI assistants including **Codex**, **Gemini (Antigravity)**, **DeepSeek**, and **GitHub Copilot** — designed, tested, guided, and maintained by the repository owner.
