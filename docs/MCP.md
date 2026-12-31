@@ -1,6 +1,6 @@
 # Connect a local AI client to MemoryBridge
 
-[Windows download](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.20) · [Client compatibility](../README.md#client-compatibility) · [中文接入说明](MCP接入说明.md)
+[Windows download](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.21) · [Client compatibility](../README.md#client-compatibility) · [中文接入说明](MCP接入说明.md)
 
 The local MCP server gives a client five tools for shared notes and checkpoints. Hooks are a separate option for clients that send prompt or completion events. You can use the personal cabinet without either integration.
 
@@ -125,4 +125,5 @@ Append the handler arguments after `python -I -B -X utf8 sync/bridge.py`. Pass o
 | Unknown agent, paused, disabled or read-only | Compare the ID and permissions with the sharing panel. Leave intentional restrictions in place. |
 | `task_required` or `task_mismatch` | Read the current checkpoint and confirm which task produced the update. After switching tasks, include its exact full text. Never relabel an old result to force acceptance. |
 | `incomplete_completion` | Keep the checkpoint in progress. Put unfinished work in `remaining` or `next_step`. |
+| Codex hooks stay silent | Current Codex versions enable hooks by default. Check for `hooks = false` under `[features]` in `%USERPROFILE%\.codex\config.toml` (`codex_hooks` is a deprecated alias). Use [`/hooks`](https://learn.chatgpt.com/docs/hooks) in the CLI to review commands and trust only those you recognize. Cloud-only chats cannot run these local hooks. If a quota error prevents `Stop` from firing, a checkpoint saved earlier with `memory_checkpoint` can help you resume. |
 | A note was filtered | Remove private material. Never use credentials or real chat histories as test data. |

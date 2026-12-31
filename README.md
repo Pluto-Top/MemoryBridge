@@ -4,9 +4,9 @@
 
 **Switch AI assistants and pick up from the last saved checkpoint.**
 
-[![Download MemoryBridge v0.5.20 for Windows x64](docs/windows-x64.svg)](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/MemoryBridge-v0.5.20-Windows-x64.zip)
+[![Download MemoryBridge v0.5.21 for Windows x64](docs/windows-x64.svg)](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.21/MemoryBridge-v0.5.21-Windows-x64.zip)
 
-[Release notes & checksums](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.20) · [Changelog](CHANGELOG.md) · [简体中文](README.zh-CN.md) · [Connect an agent](docs/MCP.md) · [Roadmap](#roadmap) · [MIT license](LICENSE)
+[Release notes & checksums](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.21) · [Changelog](CHANGELOG.md) · [简体中文](README.zh-CN.md) · [Connect an agent](docs/MCP.md) · [Roadmap](#roadmap) · [MIT license](LICENSE)
 
 </div>
 
@@ -14,7 +14,7 @@ MemoryBridge keeps project decisions and progress on your Windows PC. Choose whi
 
 ## Try the Windows app
 
-1. [Download the Windows x64 ZIP](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/MemoryBridge-v0.5.20-Windows-x64.zip) (83.8 MiB). The app is unsigned. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/SHA256SUMS.txt) before running it.
+1. [Download the Windows x64 ZIP](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.21/MemoryBridge-v0.5.21-Windows-x64.zip) (83.8 MiB). The app is unsigned. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.21/SHA256SUMS.txt) before running it.
 2. Select **Extract All** and double-click **`记忆之桥.exe`**. Keep the folders together. Python and .NET are included.
 3. Use the personal cabinet on its own, or [connect an agent](docs/MCP.md). Review its read and write permissions first. A client may send retrieved text to its model provider.
 
@@ -70,7 +70,7 @@ Keep private cards separate from the shared stream. Review version history, comp
 
 ## Roadmap
 
-Proposed work, subject to testing and feedback. These features are not included in v0.5.20.
+Proposed work, subject to testing and feedback. These features are not included in v0.5.21.
 
 - **Client verification** — publish versioned results for complete save, interruption and resume sessions, starting with Codex and Copilot CLI.
 - **Bilingual checkpoints** — translate remaining status badges and test more English completion phrases.
@@ -80,7 +80,7 @@ Proposed work, subject to testing and feedback. These features are not included 
 
 ## Build from source
 
-For development on Windows 10/11 x64, install the .NET 10 SDK and Python 3.11+ (3.12 recommended). For the exact portable build, see `BUILD-Portable.md` in the [portable source archive](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/MemoryBridge-v0.5.20-portable-source.zip).
+For development on Windows 10/11 x64, install the .NET 10 SDK and Python 3.11+ (3.12 recommended). For the exact portable build, see `BUILD-Portable.md` in the [portable source archive](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.21/MemoryBridge-v0.5.21-portable-source.zip).
 
 ```powershell
 # 1. Clone the repository

@@ -91,8 +91,8 @@ class TestReview0519(unittest.TestCase):
         self.assertEqual(self._status()['checkpoints'][0]['remaining'], '还差导出样张')
 
     def test_upgrade_target_and_base518(self):
-        self.assertEqual(b.ENGINE_VERSION, '0.5.20')
-        self.assertEqual(d.TARGET, '0.5.20')
+        self.assertEqual(b.ENGINE_VERSION, '0.5.21')
+        self.assertEqual(d.TARGET, '0.5.21')
         self.assertEqual(d.BASE518, 'c2d084b6491ec5e33ca814e6ba1e0fc77e731fe950b701375a49205a80b37401')
 
 

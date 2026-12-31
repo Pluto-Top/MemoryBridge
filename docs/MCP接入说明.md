@@ -1,6 +1,6 @@
 # 记忆之桥 · 主流 AI 智能体接入说明书（MCP & Hook）
 
-[English guide](MCP.md) · [兼容性与验证范围](../README.zh-CN.md#智能体兼容性) · [Windows 免安装版](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.20)
+[English guide](MCP.md) · [兼容性与验证范围](../README.zh-CN.md#智能体兼容性) · [Windows 免安装版](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.21)
 
 记忆之桥提供本机 MCP 服务（`sync/mcp_server.py`），通过标准输入输出交换 JSON 消息。只用个人卡片箱时不需要接入客户端。
 
@@ -258,4 +258,5 @@ echo '{"text":"晴枫纸鸢已完成草图，下一步调配色"}' | & "D:/Apps/
 - **共享内容**　过滤器会尝试拦截明确拒绝共享的内容、密钥和常见敏感信息。请勿在共享输入中提供私人资料。普通未记入内容也可能留下本地判断预览，可在「自动判断」中清空日志。
 - **提示 `Unknown agent`**：先在记忆之桥「共享与授权 → 添加智能体」中添加与 `--agent` 参数一致的小写标识。
 - **提示 `read-only` / `disabled` / `paused`**：检查智能体权限和全局暂停状态，保留有意设置的限制。
+- **Codex 配置了 `hooks.json` 却不触发**　新版默认开启钩子。检查 `%USERPROFILE%\.codex\config.toml` 的 `[features]` 下有无 `hooks = false`。`codex_hooks` 是已弃用的别名。在命令行用 [`/hooks`](https://learn.chatgpt.com/docs/hooks) 核对命令，只信任来源明确的钩子。纯云端聊天无法运行这些本地钩子。若额度耗尽时没有触发 `Stop`，可以从此前用 `memory_checkpoint` 主动保存的断点接着做。
 - **Windows 下找不到 `python`**：把配置中的 `"command"` 改为你的 `python.exe` 完整路径（JSON 中用 `/` 或 `\\`）。

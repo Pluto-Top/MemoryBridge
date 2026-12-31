@@ -1,4 +1,4 @@
-"""MemoryBridge 0.5.20. Local shared stream. No provider or network access."""
+"""MemoryBridge 0.5.21. Local shared stream. No provider or network access."""
 import json,os,re,sqlite3,sys,time,uuid,hashlib,stat,math
 from contextlib import contextmanager
 from pathlib import Path
@@ -337,7 +337,7 @@ def work_note(text):
     return []
 # Project continuation is a read-only lookup, not a new decision.
 # The location is fixed to this machine's pilot. Never follow a path from chat.
-ENGINE_VERSION='0.5.20'
+ENGINE_VERSION='0.5.21'
 PILOT=Path(os.environ.get('MB_PILOT_REL','MemoryBridge/workspace'))
 BRIDGE_NAMES=('记忆之桥','记忆桥','memorybridge')
 def pilot_root():
@@ -604,11 +604,13 @@ def project_key(s):
     return re.sub(r'[\s《》「」“”]+','',R.fold(s))
 
 # A phase is an unverified report, never an owner's card or a release.
-_TASK=re.compile(r'^(?:(?:请|麻烦|帮我|帮忙|我们|那就|现在|先|助手A|助手C|助手B|接下来),?)*'
-                 r'(?:继续|接着|接手|接力|续做|完善|修复|优化|开发|完成|推进|修改|制作)'
+_TASK=re.compile(r'^(?:(?:请|麻烦|帮我|帮忙|我们|那就|现在|先|助手a|助手c|助手b|接下来),?)*你?'
+                 r'(?:继续|接着|接手|接力|续做|完善|修复|优化|开发|完成|推进|修改|制作|测试(?:一下)?|把(?=.+的.+(?:做完|完成|改好|做好)$))'
                  r'(?:帮我|帮忙|把|做|搞|完成|开发|推进|优化|完善|修改|之前的|上次的|我们的|刚才的)*'
                  r'([一-鿿a-z0-9_.-]{2,24}?)(?:项目|工程)?(?:的.{1,48}|[:：,。!、].*|吧|啦|呀|了)?$')
-_TASK_HEADER=re.compile(r'^(?:项目[:：])?([一-鿿a-z0-9_.-]{2,24}?)(?:项目|工程)[:：](.+)$',re.I)
+_TASK_HEADER=re.compile(r'^(?:项目[:：])?([一-鿿a-z0-9_.-]{2,24}?)(?:项目|工程)?[:：](.+)$',re.I)
+_HEADER_ACTION=re.compile(r'^(?:请|你|麻烦|帮我|帮忙|先|现在|把)*(?:继续|接着|接手|接力|续做|完善|修复|优化|开发|完成|推进|修改|制作|测试|检查|调整|设计|整理|更新|添加|实现|导出|排版|配色|做|改|写|核对|绘制|验证|重构)')
+_NEG_TASK=re.compile(r'(?<![识区分特类告])别|不要|停止|取消|仅查看|只读|只看|查看|查一下|问问|复述|能否|怎么样|什么|到哪|进度|不改|不用|先不|请勿|能不能|[吗呢]$')
 _VAGUE=re.compile(r'^(?:那个|这个|上次|之前|刚才|当前|所有|上一个|另一个|后续|接下来|剩下|未完成|没完成|优化|完善|开发|继续|修复|任务|功能|操作|文件|代码|测试|检查|版本|东西|需求|下去|做完|吧|完成|工作|进度|下一步|项目|工程|部分|实现|问题|bug|一下|一下子|就行|加油|改进|改完|自动|它|你|我)+$')
 _UNCERTAIN=re.compile(r'如果|假如|假设|例如|示例|举例|模拟回答|转述|据说|似乎|也许|可能|不确定|预计|打算|准备完成|计划完成|将(?:会)?完成|未核实|已取消|取消了|复述|[?？]|(?:example|maybe|would|hypothetical)\b',re.I)
 _DONE=re.compile(r'(?:已(?:经)?(?:成功)?|刚刚?|我(?:们)?)(?:完成|实现|修复|更新|升级|优化|解决|接通|接入|重构|补齐|打通|跑通|改好|做好|发布|定稿|提交|交付|画完|写好|做完|修好)|完成了|修好了|做完了|改好了|\b(?:completed|implemented|fixed|done)\b',re.I)
@@ -818,28 +820,56 @@ def _agent_lookup(db,text):
         return [dict(desk='记忆之桥',note=f'目前没有{target_name}的{scope}记录（尚未收到完成汇报或任务委托）。')]
     return rows[:5]
 
-def _task_project(db,text):
+def _mixed_scope(db,q,project=''):
+    # Reject a second object even when the first one is already registered.
+    if not project and re.search(r'同时|顺便|另外|然后再|再做|(?:和|与|、|以及|还有|或者)(?:帮我|请)?(?:继续做|接着做|再改|再做)',q):return True
+    if re.search(r'(?:和|与|以及|、|还有|或者)[一-鿿a-z0-9_.-]{1,24}(?:项目|工程|展板|画册|海报|折页|书签)|(?:和|与|以及|、)[一-鿿a-z0-9_.-]{2,24}的',q):return True
+    if re.search(r'(?:展板|画册|海报|书签|折页|项目|工程)[^,]{0,24},[^,]{1,24}(?:展板|画册|海报|书签|折页|项目|工程)',q):return True
+    known=_project_names(db)
+    for (n,) in db.execute('select project from checkpoints where expires=0 or expires>?',(stamp(),)):
+        known.setdefault(n,{n})
+    matches={n for alias,names in known.items() if _mentions(q,alias) for n in names}
+    return len(matches)>1 or bool(project and matches-{project})
+
+def _task_project(db,text,cwd=None):
     if not isinstance(text,str) or len(text)>180 or R.blocked(text) or _UNCERTAIN.search(text):return ''
     q=project_key(text).strip('。!~')
-    if re.search(r'别|不要|停止|取消|仅查看|只读|只看|查看|查一下|测试一下|问问|复述|能否|怎么样|什么|到哪|进度|不改|不用|先不|请勿|能不能|[吗呢]$',q):return ''
-    m=_TASK.fullmatch(q) or _TASK_HEADER.fullmatch(q)
+    if _NEG_TASK.search(q):return ''
+    m=_TASK.fullmatch(q)
+    header=None if m else _TASK_HEADER.fullmatch(q)
+    if header and (not _HEADER_ACTION.match(header[2]) or header[1] in ('注意','提醒','消息','说明','任务','例如','示例','备注','提示','转发')):return ''
+    m=m or header
     if not m:return ''
-    name=m[1]
+    name=re.sub(r'(?<=[一-鿿a-z])v?\d+\.\d+\.\d+$','',m[1])
+    if name!=m[1] and name not in _project_names(db):name=m[1]
+    # A bare version alone is ambiguous across apps. Require a matching local
+    # workspace AND project version. Never read a client-supplied directory.
+    if re.fullmatch(r'v?\d{1,3}\.\d{1,3}\.\d{1,3}',name):
+        version=name.lstrip('v')
+        root=pilot_root()
+        folder=root/('MemoryBridge-'+version)
+        if not isinstance(cwd,str) or Path(cwd) not in (root,folder):return ''
+        try:
+            spec=folder/'desktop/MemoryBridge.csproj'
+            valid_file(spec)
+            if spec.stat().st_size>32768 or '<Version>'+version+'</Version>' not in spec.read_text('utf-8-sig'):return ''
+        except (OSError,ValueError):return ''
+        name=BRIDGE_NAMES[0]
     if (not shareable_brief(name) or _VAGUE.fullmatch(name) or R.BAD_PROJECT_NAME.fullmatch(name)
         or not re.search('[一-鿿a-z]',name) or len(set(name))<2
-        or re.search(r'以及|还有|同时|和|或者|与|、',name) or '、' in q):return ''
+        or re.search(r'以及|还有|同时|和|或者|与|、',name) or _mixed_scope(db,q)):return ''
+    suffix=q.split(m[1],1)[1]
+    if re.search(r'和|与|以及|、|还有|或者',suffix):
+        if not (header or re.match(r'^(?:项目|工程)?(?:的|[:：]|,(?:调整|修改|完善|优化|完成|检查|测试))',suffix)):return ''
+        if re.search(r'还有|或者',suffix):return ''
     known=_project_names(db)
     matches={n for alias,names in known.items() if _mentions(q,alias) for n in names}
     if len(matches)>1:return ''
-    if name in known:return next(iter(known[name])) if len(known[name])==1 else ''
+    if name in known:
+        if len(known[name])!=1:return ''
+        canonical=next(iter(known[name]))
+        return '' if matches-{canonical} else canonical
     if matches or any(n.startswith(name) for n in known):return ''
-    if re.search(r'同时|顺便|另外|然后再|再做',q):return ''
-    # Allow compound task phrases (e.g. "排版和配色") inside a single project's own scope.
-    if re.search(r'和|与|以及',q):
-        has_single_scope=bool(re.match(r'^.+?'+re.escape(name)+r'(?:项目|工程)?(?:的|[:：])',q) or _TASK_HEADER.fullmatch(q))
-        if not has_single_scope:return ''
-        suffix=q.split(name,1)[1]
-        if re.search(r'(?:和|与|以及)[一-鿿a-z0-9_.-]{1,24}(?:项目|工程)',suffix):return ''
     return name
 
 def _phase_base(db,name):
@@ -1005,7 +1035,7 @@ def _interrupt_reason(d):
     parts=' '.join(str(d.get(k,'') or '') for k in ('status','reason','error_type','stop_reason')).lower()
     err=d.get('error')
     if isinstance(err,str):parts+=' '+err.lower()
-    if any(w in parts for w in ('quota','credit','billing','usage_limit','exhaust','insufficient')):return 'quota_exhausted'
+    if any(w in parts for w in ('quota','credit','billing','usage_limit','usage limit','exhaust','insufficient')):return 'quota_exhausted'
     if any(w in parts for w in ('rate_limit','429','too_many')):return 'rate_limit'
     if d.get('cancelled') or d.get('aborted') or any(w in parts for w in ('cancel','abort')):return 'cancelled'
     if d.get('error') or any(w in parts for w in ('error','fail')):return 'error'
@@ -1015,6 +1045,7 @@ def _is_interrupted_turn(d):
     st=str(d.get('status','') or '').lower()
     return bool(
         d.get('cancelled') or d.get('aborted') or d.get('error')
+        or str(d.get('stop_reason') or '').lower() in ('quota_exceeded','usage_limit','rate_limited','timeout','cancelled','aborted','interrupted','error')
         or st in ('failed','error','cancelled','aborted','interrupted','quota_exceeded','rate_limited','timeout')
     )
 
@@ -1163,8 +1194,7 @@ def save_checkpoint(db,host,project,*,done='',remaining='',next_step='',unverifi
         seq=int(turn_seq) if turn_seq is not None else _next_seq(db)
         setkey(db,'phase_seq|'+name,seq)
         if turn_key and turn_seq is not None:
-            cp_before=db.execute("select task,task_host,host from checkpoints where project=? and (turn_key=? or (coalesce(nullif(turn_seq,0),seq)<=? and status='in_progress' and done=''))",(name,turn_key,int(turn_seq))).fetchone()
-            db.execute("delete from checkpoints where project=? and (turn_key=? or (coalesce(nullif(turn_seq,0),seq)<=? and status='in_progress' and done=''))",(name,turn_key,int(turn_seq)))
+            cp_before=_close_checkpoint(db,name,turn_key,int(turn_seq))
         else:
             cp_before=existing
             db.execute('delete from checkpoints where project=?',(name,))
@@ -1245,6 +1275,25 @@ def _start_checkpoint(db,host,name,task_text,turn_seq=None,turn_key='',session_k
         turn_seq=turn_seq,turn_key=turn_key,session_key=session_key,is_new_task=is_new_task,
     )
 
+def _other_project(db,name,text):
+    if not isinstance(text,str) or not text:return False
+    q=project_key(text)
+    if _mixed_scope(db,q,name):return True
+    # Unregistered titles can still be explicit in a partial completion.
+    for m in re.finditer(r'(?:已(?:经)?(?:完成|更新|修复)|^)([一-鿿a-z0-9_.-]{2,20}?(?:展板|画册|海报|折页|书签|项目|工程))(?=的|封面|排版|配色|已完成|[。,.!]|$)',q):
+        if _canonical(re.sub(r'(?:项目|工程)$','',m[1]))!=name:return True
+    return False
+
+def _close_checkpoint(db,name,key,seq):
+    # A generic resume leaves the original snapshot untouched until successful
+    # completion. Only consume that snapshot if no newer write has occurred.
+    row=db.execute('select * from checkpoints where project=?',(name,)).fetchone()
+    if not row:return None
+    if row['turn_key']!=key and not (0 < (row['seq'] or 0) < seq and (row['turn_seq'] or 0)<seq):
+        return None
+    db.execute('delete from checkpoints where project=?',(name,))
+    return row
+
 def _interrupt_checkpoint(db,host,turn,report,d,require_name):
     name=turn['project']
     is_legacy=not turn.get('has_meta',True)
@@ -1264,6 +1313,7 @@ def _interrupt_checkpoint(db,host,turn,report,d,require_name):
         if ex_tkey!=turn['k'] and (ex_tseq>turn_seq or (is_legacy and (ex_tseq>0 or ex_tkey))):
             return False
     reason=_interrupt_reason(d)
+    if _other_project(db,name,report):report=''
     parts=_parse_phase_parts(name,report,require_name=require_name,allow_partial=True) if isinstance(report,str) and report.strip() else {'done':'','checks':'','remaining':'','unverified':'','next':''}
     done=parts['done'] or (existing['done'] if existing else '')
     rem=parts['remaining'] or (existing['remaining'] if existing else '')
@@ -1311,6 +1361,7 @@ def list_checkpoints(db):
 
 def _finish_phase(db,host,turn,report,require_name):
     name=turn['project']
+    if _other_project(db,name,report):return False
     summary=phase_summary(name,report,require_name)
     is_legacy=not turn.get('has_meta',True)
     cur_base=_phase_base_legacy(db,name) if is_legacy else _phase_base(db,name)
@@ -1340,7 +1391,7 @@ def _finish_phase(db,host,turn,report,require_name):
     body=summary if project_key(summary).startswith(name) else name+'。'+summary
     if R.blocked(body):return False
     previous=db.execute("select body from notes where slot=? and kind='成员'",(slot,)).fetchone()
-    if previous and previous[0]==body:return False
+    if previous and previous[0]==body and not db.execute('select 1 from checkpoints where project=?',(name,)).fetchone():return False
     db.execute("delete from notes where slot=? and kind='成员'",(slot,))
     tag=safe(host+'\0阶段\0'+slot+'\0'+body)
     note_id=db.execute("insert into notes(origin,kind,body,created,expires,slot,tag) values(?,'成员',?,?,0,?,?)",
@@ -1348,8 +1399,7 @@ def _finish_phase(db,host,turn,report,require_name):
     setkey(db,'phase_seq|'+name,turn_seq or _next_seq(db))
     # Preserve original delegation attribution before deleting the checkpoint row.
     if turn_seq:
-        cp_before=db.execute("select task,task_host,host from checkpoints where project=? and (turn_key=? or (coalesce(nullif(turn_seq,0),seq)<=? and status='in_progress' and done=''))",(name,turn['k'],turn_seq)).fetchone()
-        db.execute("delete from checkpoints where project=? and (turn_key=? or (coalesce(nullif(turn_seq,0),seq)<=? and status='in_progress' and done=''))",(name,turn['k'],turn_seq))
+        cp_before=_close_checkpoint(db,name,turn['k'],turn_seq)
     elif is_legacy:
         cp_before=db.execute("select task,task_host,host from checkpoints where project=? and (turn_key=? or (coalesce(turn_seq,0)=0 and turn_key=''))",(name,turn['k'])).fetchone()
         db.execute("delete from checkpoints where project=? and (turn_key=? or (coalesce(turn_seq,0)=0 and turn_key=''))",(name,turn['k']))
@@ -1690,6 +1740,8 @@ def _turn_event(db,ag,host,ev,d,v):
                     pt_ex=db.execute('select host from phase_turns where k=?',(existing['turn_key'],)).fetchone()
                     if pt_ex and pt_ex['host']==host:
                         return dict(saved=False,allow=False,rows=[],state='paired_turn_required')
+        if any(_other_project(db,proj,x) for x in (v,d.get('done'),d.get('remaining'),d.get('next_step'),d.get('unverified'))):
+            return dict(saved=False,allow=False,rows=[],state='project_mismatch')
         parts=_parse_phase_parts(proj,v,allow_partial=True) if isinstance(v,str) and v.strip() else {'done':'','checks':'','remaining':'','unverified':'','next':''}
         done=str(d.get('done','') or parts['done'])
         if parts['checks'] and parts['checks'] not in done:done=(done+'；'+parts['checks']).strip('；')[:160]
@@ -1785,7 +1837,8 @@ def _turn_event(db,ag,host,ev,d,v):
     if _auto_sync_enabled(db) and _FOLLOWUP_RE.fullmatch(v.strip()):
         _apply_followup(db,host,v,skey)
         return result
-    proj_task=_task_project(db,v) if _auto_sync_enabled(db) else ''
+    proj_task=_task_project(db,v,d.get('cwd')) if _auto_sync_enabled(db) else ''
+    if not proj_task and _auto_sync_enabled(db) and _mixed_scope(db,project_key(v)):return result
     deleg_topic='' if proj_task or not _auto_sync_enabled(db) else _delegation_topic(db,v)
     is_new_task=bool(proj_task or deleg_topic)
     is_delegation=bool(deleg_topic and not proj_task)

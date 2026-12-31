@@ -2,6 +2,14 @@
 
 All notable changes to MemoryBridge are documented in this file.
 
+## [0.5.21] - 2027-01-01
+
+- Recognize more spoken Chinese task requests and compound instructions for a single project. A bare version number needs a matching local project and working directory.
+- Skip ambiguous multi-project requests and keep unrelated progress out of interrupted tasks.
+- Clear the interrupted checkpoint after a successful short resume. Keep a newer concurrent task intact.
+- Recognize quota interruptions reported through a stop reason alone.
+- Support upgrades from the public 0.5.20 engine. Restart connected clients after updating to reload the engine.
+
 ## [0.5.20] - 2026-12-31 (Checkpoint Start Recognition & Demo Polish)
 
 ### Fixed

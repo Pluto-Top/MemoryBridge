@@ -90,8 +90,8 @@ class Review0520Tests(unittest.TestCase):
         self.assertEqual(cps[0]['project'], '暮云海报')
 
     def test_version_and_base519_fingerprint(self):
-        self.assertEqual(b.ENGINE_VERSION, '0.5.20')
-        self.assertEqual(d.TARGET, '0.5.20')
+        self.assertEqual(b.ENGINE_VERSION, '0.5.21')
+        self.assertEqual(d.TARGET, '0.5.21')
         self.assertEqual(d.BASE519, '4cb0a81dbfb5e3ac4ed2732155c8559d6c1a1eea0daeebab4fcf7823ccc8d39d')
         self.assertEqual(d.RULES519, '88da07846954cd617285d77cc7775cfdb58e297192d865c165f3ee93375d8e98')
 
