@@ -4,7 +4,7 @@
 
 记忆之桥提供本机 MCP 服务（`sync/mcp_server.py`），通过标准输入输出交换 JSON 消息。只用个人卡片箱时不需要接入客户端。
 
-免安装版已内置 Python。建议先在应用中复制配置，保留实际的 Python 和脚本路径，再按客户端要求调整格式。手动使用下列示例时，请将 `<路径>` 换成解压目录，将 `python` 换成该目录下 `python/python.exe` 的完整路径。源码版可使用 Python 3.11 或更高版本。请合并已有配置，避免覆盖其他服务。移动目录后需重新设置路径。
+免安装版已内置 Python。建议先在应用中复制配置，保留实际的 Python 和脚本路径，再按客户端要求调整格式。以下示例假设你将免安装版解压在 `D:/Apps/MemoryBridge`，手动配置时请替换为你的实际解压目录（源码版可使用 Python 3.11 或更高版本）。请合并已有配置，避免覆盖其他服务。移动目录后需重新设置路径。
 
 ## 第一步：先在记忆之桥里登记智能体并设权限
 
@@ -48,8 +48,8 @@
 {
   "mcpServers": {
     "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "claude"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "claude"]
     }
   }
 }
@@ -62,7 +62,7 @@
 在终端注册本机 MCP 服务，路径指向实际的 Python 和脚本。
 
 ```powershell
-claude mcp add memorybridge -- python -I -B -X utf8 "<路径>/sync/mcp_server.py" --agent claude
+claude mcp add memorybridge -- "D:/Apps/MemoryBridge/python/python.exe" -I -B -X utf8 "D:/Apps/MemoryBridge/sync/mcp_server.py" --agent claude
 ```
 
 ---
@@ -77,8 +77,8 @@ claude mcp add memorybridge -- python -I -B -X utf8 "<路径>/sync/mcp_server.py
 {
   "mcpServers": {
     "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "copilot"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "copilot"]
     }
   }
 }
@@ -92,8 +92,8 @@ VS Code 本地 `.vscode/mcp.json` 使用 **`"servers"`** 根键并注明 `"type"
   "servers": {
     "memorybridge": {
       "type": "stdio",
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "copilot"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "copilot"]
     }
   }
 }
@@ -108,8 +108,8 @@ VS Code 本地 `.vscode/mcp.json` 使用 **`"servers"`** 根键并注明 `"type"
 {
   "mcpServers": {
     "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "cursor"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "cursor"]
     }
   }
 }
@@ -124,8 +124,8 @@ VS Code 本地 `.vscode/mcp.json` 使用 **`"servers"`** 根键并注明 `"type"
 {
   "mcpServers": {
     "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "windsurf"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "windsurf"]
     }
   }
 }
@@ -140,8 +140,8 @@ VS Code 本地 `.vscode/mcp.json` 使用 **`"servers"`** 根键并注明 `"type"
 {
   "mcpServers": {
     "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "gemini-cli"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "gemini-cli"]
     }
   }
 }
@@ -153,15 +153,15 @@ VS Code 本地 `.vscode/mcp.json` 使用 **`"servers"`** 根键并注明 `"type"
 Codex 使用 **TOML** 格式（不是 JSON！）。可直接执行命令：
 
 ```powershell
-codex mcp add memorybridge -- python -I -B -X utf8 "<路径>/sync/mcp_server.py" --agent codex
+codex mcp add memorybridge -- "D:/Apps/MemoryBridge/python/python.exe" -I -B -X utf8 "D:/Apps/MemoryBridge/sync/mcp_server.py" --agent codex
 ```
 
 也可以在 `%USERPROFILE%\.codex\config.toml` 中配置同一服务。两种方法选择其一。
 
 ```toml
 [mcp_servers.memorybridge]
-command = "python"
-args = ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "codex"]
+command = "D:/Apps/MemoryBridge/python/python.exe"
+args = ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "codex"]
 ```
 
 ---
@@ -173,8 +173,8 @@ args = ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "cod
 {
   "mcpServers": {
     "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "cline"]
+      "command": "D:/Apps/MemoryBridge/python/python.exe",
+      "args": ["-I", "-B", "-X", "utf8", "D:/Apps/MemoryBridge/sync/mcp_server.py", "--agent", "cline"]
     }
   }
 }
@@ -186,7 +186,7 @@ args = ["-I", "-B", "-X", "utf8", "<路径>/sync/mcp_server.py", "--agent", "cod
 如果你用自己写的脚本、本地 Ollama 包装器或自动化工具，可直接通过标准输入输出调用 `bridge.py`：
 
 ```powershell
-echo '{"text":"晴枫纸鸢已完成草图，下一步调配色"}' | python -I -B -X utf8 "<路径>/sync/bridge.py" agent my-agent prompt
+echo '{"text":"晴枫纸鸢已完成草图，下一步调配色"}' | & "D:/Apps/MemoryBridge/python/python.exe" -I -B -X utf8 "D:/Apps/MemoryBridge/sync/bridge.py" agent my-agent prompt
 ```
 
 - 读取/记录用户发言：最后一个参数用 `prompt`
@@ -233,7 +233,7 @@ echo '{"text":"晴枫纸鸢已完成草图，下一步调配色"}' | python -I -
 }
 ```
 
-**2. 明确完成汇报（须有实际成果；同项目换任务后，上报进度和完成结果都须带上本次工作对应的完整 `task`。只填项目名或部分任务名会被拒收。遇到 `task_required` 或 `task_mismatch` 时先核对成果归属，不能把旧成果改挂到新任务）**
+**2. 明确完成汇报（须有实际成果）**
 ```json
 {
   "name": "memory_checkpoint",
@@ -247,6 +247,8 @@ echo '{"text":"晴枫纸鸢已完成草图，下一步调配色"}' | python -I -
   }
 }
 ```
+
+> 同项目换任务后，上报进度和完成结果都须带上本次工作对应的完整 `task`；只填项目名或部分任务名会被拒收。遇到 `task_required` 或 `task_mismatch` 时先核对成果归属，不能把旧成果改挂到新任务。
 
 ---
 
