@@ -46,7 +46,7 @@ jobs:
         shell: pwsh
         run: python -I -B -X utf8 sync\test_first_run.py
 
-      - name: Run Regression Suites (0.5.9 - 0.5.19 & Completion Guards)
+      - name: Run Regression Suites (0.5.9 - 0.5.20 & Completion Guards)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -59,6 +59,7 @@ jobs:
             'sync\test_review_0514.py',
             'sync\test_review_0517.py',
             'sync\test_review_0519.py',
+            'sync\test_review_0520.py',
             'sync\test_review_guards.py'
           )) {
             python -I -B -X utf8 $s

@@ -1,6 +1,6 @@
 # 记忆之桥 · 主流 AI 智能体接入说明书（MCP & Hook）
 
-[English guide](MCP.md) · [兼容性与验证范围](../README.zh-CN.md#智能体兼容性) · [Windows 免安装版](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.19)
+[English guide](MCP.md) · [兼容性与验证范围](../README.zh-CN.md#智能体兼容性) · [Windows 免安装版](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.20)
 
 记忆之桥提供本机 MCP 服务（`sync/mcp_server.py`），通过标准输入输出交换 JSON 消息。只用个人卡片箱时不需要接入客户端。
 

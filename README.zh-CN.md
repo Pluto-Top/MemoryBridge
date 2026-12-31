@@ -4,9 +4,9 @@
 
 **换个 AI，从上次保存的进度接着做。**
 
-[![下载 Windows x64 免安装版 v0.5.19](docs/windows-x64.svg)](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-Windows-x64.zip)
+[![下载 Windows x64 免安装版 v0.5.20](docs/windows-x64.svg)](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/MemoryBridge-v0.5.20-Windows-x64.zip)
 
-[发行说明与校验文件](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.19) · [English](README.md) · [接入智能体](docs/MCP接入说明.md) · [开发路线图](#开发路线图) · [MIT 许可](LICENSE)
+[发行说明与校验文件](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.20) · [更新日志](CHANGELOG.md) · [English](README.md) · [接入智能体](docs/MCP接入说明.md) · [开发路线图](#开发路线图) · [MIT 许可](LICENSE)
 
 </div>
 
@@ -14,7 +14,7 @@
 
 ## 直接使用免安装版
 
-1. [下载 Windows x64 压缩包](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-Windows-x64.zip)（约 86.4 MiB）。程序尚未签名，运行前请按 [SHA256SUMS.txt](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/SHA256SUMS.txt) 核对压缩包的 SHA-256。
+1. [下载 Windows x64 压缩包](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/MemoryBridge-v0.5.20-Windows-x64.zip)（约 83.8 MiB）。程序尚未签名，运行前请按 [SHA256SUMS.txt](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/SHA256SUMS.txt) 核对压缩包的 SHA-256。
 2. 选择「全部解压」，保留所有子文件夹，双击 **`记忆之桥.exe`**。压缩包已包含 Python 和 .NET。
 3. 可以直接使用个人卡片箱。需要共享时，再按[接入说明](docs/MCP接入说明.md)配置智能体。先核对读写权限，外部客户端可能将收到的片段发送给模型服务商。
 
@@ -71,7 +71,7 @@ python -I -B -X utf8 examples\handoff.py
 
 ## 开发路线图
 
-以下是待评估的方向，顺序会根据测试和反馈调整，暂未包含在 v0.5.19 中。
+以下是待评估的方向，顺序会根据测试和反馈调整，暂未包含在 v0.5.20 中。
 
 - **客户端实测**。从 Codex 和 Copilot CLI 开始，记录客户端版本和保存、中断、接续的完整验证结果。
 - **中英文断点**。补齐英文状态标签，增加英文完成句式的识别测试。
@@ -81,7 +81,7 @@ python -I -B -X utf8 examples\handoff.py
 
 ## 从源码构建
 
-开发环境为 Windows 10 或 11 x64、.NET 10 SDK 和 Python 3.11 以上版本（推荐 3.12）。如需复现免安装包，请查看[免安装版源码包](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-portable-source.zip)内的 `BUILD-Portable.md`。
+开发环境为 Windows 10 或 11 x64、.NET 10 SDK 和 Python 3.11 以上版本（推荐 3.12）。如需复现免安装包，请查看[免安装版源码包](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.20/MemoryBridge-v0.5.20-portable-source.zip)内的 `BUILD-Portable.md`。
 
 ```powershell
 # 1. 克隆仓库
@@ -113,6 +113,7 @@ python -I -B -X utf8 sync\test_first_run.py
 
 # 专项与结案保护回归测试
 python -I -B -X utf8 sync\test_review_0519.py
+python -I -B -X utf8 sync\test_review_0520.py
 python -I -B -X utf8 sync\test_review_guards.py
 
 # 卡片存储测试（16 项）

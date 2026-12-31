@@ -13,4 +13,4 @@ if($LASTEXITCODE -ne 0){throw 'Cabinet build failed'}
 & $dotnet publish "$PSScriptRoot\desktop\MemoryBridge.csproj" -m:1 -c Release --no-self-contained -o $ui -v:q -p:VerifyUI=false
 if($LASTEXITCODE -ne 0){throw 'Desktop build failed'}
 Get-ChildItem -LiteralPath $ui -File | Copy-Item -Destination $PSScriptRoot -Force
-Write-Output 'MemoryBridge 0.5.19 desktop build complete.'
+Write-Output 'MemoryBridge 0.5.20 desktop build complete.'

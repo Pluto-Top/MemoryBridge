@@ -1,4 +1,4 @@
-"""MemoryBridge 0.5.19. Local shared stream. No provider or network access."""
+"""MemoryBridge 0.5.20. Local shared stream. No provider or network access."""
 import json,os,re,sqlite3,sys,time,uuid,hashlib,stat,math
 from contextlib import contextmanager
 from pathlib import Path
@@ -337,7 +337,7 @@ def work_note(text):
     return []
 # Project continuation is a read-only lookup, not a new decision.
 # The location is fixed to this machine's pilot. Never follow a path from chat.
-ENGINE_VERSION='0.5.19'
+ENGINE_VERSION='0.5.20'
 PILOT=Path(os.environ.get('MB_PILOT_REL','MemoryBridge/workspace'))
 BRIDGE_NAMES=('记忆之桥','记忆桥','memorybridge')
 def pilot_root():
@@ -608,6 +608,7 @@ _TASK=re.compile(r'^(?:(?:请|麻烦|帮我|帮忙|我们|那就|现在|先|助�
                  r'(?:继续|接着|接手|接力|续做|完善|修复|优化|开发|完成|推进|修改|制作)'
                  r'(?:帮我|帮忙|把|做|搞|完成|开发|推进|优化|完善|修改|之前的|上次的|我们的|刚才的)*'
                  r'([一-鿿a-z0-9_.-]{2,24}?)(?:项目|工程)?(?:的.{1,48}|[:：,。!、].*|吧|啦|呀|了)?$')
+_TASK_HEADER=re.compile(r'^(?:项目[:：])?([一-鿿a-z0-9_.-]{2,24}?)(?:项目|工程)[:：](.+)$',re.I)
 _VAGUE=re.compile(r'^(?:那个|这个|上次|之前|刚才|当前|所有|上一个|另一个|后续|接下来|剩下|未完成|没完成|优化|完善|开发|继续|修复|任务|功能|操作|文件|代码|测试|检查|版本|东西|需求|下去|做完|吧|完成|工作|进度|下一步|项目|工程|部分|实现|问题|bug|一下|一下子|就行|加油|改进|改完|自动|它|你|我)+$')
 _UNCERTAIN=re.compile(r'如果|假如|假设|例如|示例|举例|模拟回答|转述|据说|似乎|也许|可能|不确定|预计|打算|准备完成|计划完成|将(?:会)?完成|未核实|已取消|取消了|复述|[?？]|(?:example|maybe|would|hypothetical)\b',re.I)
 _DONE=re.compile(r'(?:已(?:经)?(?:成功)?|刚刚?|我(?:们)?)(?:完成|实现|修复|更新|升级|优化|解决|接通|接入|重构|补齐|打通|跑通|改好|做好|发布|定稿|提交|交付|画完|写好|做完|修好)|完成了|修好了|做完了|改好了|\b(?:completed|implemented|fixed|done)\b',re.I)
@@ -821,7 +822,7 @@ def _task_project(db,text):
     if not isinstance(text,str) or len(text)>180 or R.blocked(text) or _UNCERTAIN.search(text):return ''
     q=project_key(text).strip('。!~')
     if re.search(r'别|不要|停止|取消|仅查看|只读|只看|查看|查一下|测试一下|问问|复述|能否|怎么样|什么|到哪|进度|不改|不用|先不|请勿|能不能|[吗呢]$',q):return ''
-    m=_TASK.fullmatch(q)
+    m=_TASK.fullmatch(q) or _TASK_HEADER.fullmatch(q)
     if not m:return ''
     name=m[1]
     if (not shareable_brief(name) or _VAGUE.fullmatch(name) or R.BAD_PROJECT_NAME.fullmatch(name)
@@ -832,7 +833,13 @@ def _task_project(db,text):
     if len(matches)>1:return ''
     if name in known:return next(iter(known[name])) if len(known[name])==1 else ''
     if matches or any(n.startswith(name) for n in known):return ''
-    if re.search(r'和|与|以及|同时|顺便|另外|然后再|再做',q):return ''
+    if re.search(r'同时|顺便|另外|然后再|再做',q):return ''
+    # Allow compound task phrases (e.g. "排版和配色") inside a single project's own scope.
+    if re.search(r'和|与|以及',q):
+        has_single_scope=bool(re.match(r'^.+?'+re.escape(name)+r'(?:项目|工程)?(?:的|[:：])',q) or _TASK_HEADER.fullmatch(q))
+        if not has_single_scope:return ''
+        suffix=q.split(name,1)[1]
+        if re.search(r'(?:和|与|以及)[一-鿿a-z0-9_.-]{1,24}(?:项目|工程)',suffix):return ''
     return name
 
 def _phase_base(db,name):

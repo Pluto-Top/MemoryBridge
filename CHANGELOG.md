@@ -2,6 +2,24 @@
 
 All notable changes to MemoryBridge are documented in this file.
 
+## [0.5.20] - 2026-12-31 (Checkpoint Start Recognition & Demo Polish)
+
+### Fixed
+- **Compound Task Phrases Inside Single-Project Scope (`_task_project`)**: Chinese prompts mentioning compound design tasks under one explicit project (e.g. `"继续完成松风展板的排版和配色"`, `"继续完成暮云海报的字体与留白调整"`) are no longer dropped as multi-project statements. Multi-project prompts (`"继续做星河纸舟和冬青画册"`, `"顺便调整"`, `"和青杉画册项目"`) remain strictly rejected.
+- **Explicit Project Header & English Project Names (`_TASK_HEADER`)**: Prompts starting with `<project>项目：` / `<project>工程：` (including ASCII names such as `"AtlasDemo 项目：请帮我完成海报排版和配色"`) now create active task-start checkpoints and preserve `interrupted` / `quota_exhausted` details when a compatible `Stop` event arrives.
+
+### Added
+- Registered the OSS `0.5.19` upgrade fingerprints (`BASE519` / `RULES519`) in `sync/deploy.py` for clean in-app upgrades to `0.5.20`.
+- Regression suite `sync/test_review_0520.py` (5 tests covering compound design phrases, English project headers with empty-output `quota_exceeded`, multi-project guardrails, silent quits without `Stop`, and version fingerprints).
+
+### Documentation & Visuals (since v0.5.19)
+- Added bilingual Windows quick start, Atlas poster handoff animation, reproducible `examples/handoff.py`, client compatibility matrix, roadmap, and English `docs/MCP.md`.
+- Upgraded `docs/windows-zh.gif` and `docs/windows-en.gif` with tight focus framing, indigo step header, active agent card ring, and changed-row highlights.
+- Aligned README captions, `Claude Desktop` / `Windsurf` compatibility note, Chinese `Project Structure` tree, and `docs/MCP接入说明.md` concrete Windows paths.
+
+### Known Scope Note
+- Automatic `quota_exhausted` interruption capture is verified in isolated bridge simulations and unit tests; it depends on the host client actually emitting a `Stop` hook with an interruption status. Pure cloud ChatGPT tabs do not execute local hooks or stdio MCP servers.
+
 ## [0.5.19] - 2026-12-30 (Task Binding, Completion Guards & Done UX)
 
 ### Fixed

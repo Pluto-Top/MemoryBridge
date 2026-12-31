@@ -258,13 +258,13 @@ class Check(unittest.TestCase):
             self.assertEqual(path.read_bytes(),old)
             self.assertEqual(rpath.read_bytes(),old_rules)
             self.assertTrue(d.desktop_update(sr,'upgrade-0.4.2')['updated'])
-            self.assertEqual(d.desktop_update(sr,'inspect')['current'],'0.5.19')
+            self.assertEqual(d.desktop_update(sr,'inspect')['current'],'0.5.20')
             with self.assertRaises(ValueError):d.desktop_update(sr,'upgrade-0.4.2')
             self.assertEqual(backup.read_bytes(),old)
             self.assertEqual(rbackup.read_bytes(),old_rules)
             self.assertEqual(rpath.read_bytes(),(d.HERE/'rules.py').read_bytes())
             self.assertTrue(go()['already'])
-            self.assertEqual(d.installed_version(tools),'0.5.19')
+            self.assertEqual(d.installed_version(tools),'0.5.20')
 
     def seed_pilot(self):
         b.admin(dict(op='project',body='记忆之桥 0.4.2 交接：这是过期进度'))

@@ -17,7 +17,7 @@ def write(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile('wb',dir=path.parent,delete=False) as out:out.write(data)
     os.replace(out.name,path)
-TARGET='0.5.19'
+TARGET='0.5.20'
 ENGINE_FILES=('bridge.py','rules.py')
 BASE42='71d4ddbdc7549c050abe18b56bba0a31c9c5d720cee874fae22344c527fbe132'
 BASE43='dd27278b2e27177a000db1100e03ab807cebfe6c52b9f646cd3297cd28d27c65'
@@ -42,6 +42,8 @@ BASE515='663db8af9dbc94a68d0dc421d3a3beae50934adce97e26513e9535ebe50608f7'
 BASE516='c35d37f4e153d0d4b7a2ca6f58c90adb1c45d1f8394c8a7516d8e348a0bea3fa'
 BASE517='8da2f0d6be6943b53864543e7803bc5cd58a15495a6512db2513a5462589a01b'
 BASE518='c2d084b6491ec5e33ca814e6ba1e0fc77e731fe950b701375a49205a80b37401'
+BASE519='4cb0a81dbfb5e3ac4ed2732155c8559d6c1a1eea0daeebab4fcf7823ccc8d39d'
+RULES519='88da07846954cd617285d77cc7775cfdb58e297192d865c165f3ee93375d8e98'
 def installed_version(tools):
     for f in FILES:
         path=tools/'MB4'/f
@@ -52,6 +54,7 @@ def installed_version(tools):
     cur_r=digest(tools/'MB4/rules.py')
     cur_rn=text_digest(tools/'MB4/rules.py')
     if cur_b==digest(HERE/'bridge.py') and cur_r==digest(HERE/'rules.py'):return TARGET
+    if cur_b==BASE519 and cur_r==RULES519:return '0.5.19'
     if cur_b==BASE518 and cur_r==RULES513:return '0.5.18'
     if cur_b==BASE517 and cur_r==RULES513:return '0.5.17'
     if cur_b==BASE516 and cur_r==RULES513:return '0.5.16'
@@ -72,7 +75,7 @@ def installed_version(tools):
     return 'unknown'
 
 def update_engine(tools,version):
-    expected={'0.5.18':(BASE518,RULES513),'0.5.17':(BASE517,RULES513),'0.5.16':(BASE516,RULES513),'0.5.15':(BASE515,RULES513),'0.5.14':(BASE514,RULES513),'0.5.13':(BASE513,RULES513),'0.5.12':(BASE512,RULES55),'0.5.11':(BASE511,RULES55),'0.5.5':(BASE55,RULES55),'0.5.4':(BASE54,RULES52),'0.5.3':(BASE53,RULES52),'0.5.3a':(BASE53A,RULES46),'0.5.2':(BASE52,RULES52),'0.4.2':(BASE42,RULES44),'0.4.3':(BASE43,RULES44),'0.4.4':(BASE44,RULES44),'0.4.6':(BASE46,RULES46),'0.4.7a':(BASE47A,RULES46)}[version]
+    expected={'0.5.19':(BASE519,RULES519),'0.5.18':(BASE518,RULES513),'0.5.17':(BASE517,RULES513),'0.5.16':(BASE516,RULES513),'0.5.15':(BASE515,RULES513),'0.5.14':(BASE514,RULES513),'0.5.13':(BASE513,RULES513),'0.5.12':(BASE512,RULES55),'0.5.11':(BASE511,RULES55),'0.5.5':(BASE55,RULES55),'0.5.4':(BASE54,RULES52),'0.5.3':(BASE53,RULES52),'0.5.3a':(BASE53A,RULES46),'0.5.2':(BASE52,RULES52),'0.4.2':(BASE42,RULES44),'0.4.3':(BASE43,RULES44),'0.4.4':(BASE44,RULES44),'0.4.6':(BASE46,RULES46),'0.4.7a':(BASE47A,RULES46)}[version]
     # Only a known, complete installation can take the engine update.
     bdir=tools/('MemoryBridge-backup-'+version.replace('.',''))
     olds={}
@@ -125,7 +128,7 @@ def change(sr,mode,home):
     if mode=='rollback' and set(previous.values())=={'old'}:return {'active':'previous'}
     if mode=='install' and set(previous.values())=={'new'}:
         version=installed_version(tools)
-        if version in ('0.4.2','0.4.3','0.4.4','0.4.6','0.4.7a','0.5.2','0.5.3','0.5.3a','0.5.4','0.5.5','0.5.11','0.5.12','0.5.13','0.5.14','0.5.15','0.5.16','0.5.17','0.5.18'):return update_engine(tools,version)
+        if version in ('0.4.2','0.4.3','0.4.4','0.4.6','0.4.7a','0.5.2','0.5.3','0.5.3a','0.5.4','0.5.5','0.5.11','0.5.12','0.5.13','0.5.14','0.5.15','0.5.16','0.5.17','0.5.18','0.5.19'):return update_engine(tools,version)
         if version==TARGET:return {'active':'MemoryBridge '+TARGET,'already':True}
         raise ValueError('共享组件不匹配，未覆盖。')
     if mode=='install':
@@ -195,7 +198,7 @@ def desktop_update(sr,action):
             raise
         return {'current':'0.5.2','target':TARGET,'updated':True}
     if action!='inspect':
-        require(current in ('0.4.2','0.4.3','0.4.4','0.4.6','0.4.7a','0.5.2','0.5.3','0.5.3a','0.5.4','0.5.5','0.5.11','0.5.12','0.5.13','0.5.14','0.5.15','0.5.16','0.5.17','0.5.18') and action=='upgrade-'+current,'当前版本已变化，请重新检查。')
+        require(current in ('0.4.2','0.4.3','0.4.4','0.4.6','0.4.7a','0.5.2','0.5.3','0.5.3a','0.5.4','0.5.5','0.5.11','0.5.12','0.5.13','0.5.14','0.5.15','0.5.16','0.5.17','0.5.18','0.5.19') and action=='upgrade-'+current,'当前版本已变化，请重新检查。')
         result=update_engine(tools,current)
         require(result.get('updated') and inspect()==TARGET,'未能验证更新结果，请重新检查。')
         return {'current':TARGET,'target':TARGET,'updated':True}
@@ -204,7 +207,7 @@ def desktop_update(sr,action):
 def cli():
     require(not LAB,'测试模式不能切换真实客户端。')
     action=sys.argv[1] if len(sys.argv)==2 else 'check'
-    if action in ('inspect','upgrade-0.4.2','upgrade-0.4.3','upgrade-0.4.4','upgrade-0.4.6','upgrade-0.4.7a','upgrade-0.5.2','upgrade-0.5.3','upgrade-0.5.3a','upgrade-0.5.4','upgrade-0.5.5','upgrade-0.5.11','upgrade-0.5.12','upgrade-0.5.13','upgrade-0.5.14','upgrade-0.5.15','upgrade-0.5.16','upgrade-0.5.17','upgrade-0.5.18','restore-0.5.2'):
+    if action in ('inspect','upgrade-0.4.2','upgrade-0.4.3','upgrade-0.4.4','upgrade-0.4.6','upgrade-0.4.7a','upgrade-0.5.2','upgrade-0.5.3','upgrade-0.5.3a','upgrade-0.5.4','upgrade-0.5.5','upgrade-0.5.11','upgrade-0.5.12','upgrade-0.5.13','upgrade-0.5.14','upgrade-0.5.15','upgrade-0.5.16','upgrade-0.5.17','upgrade-0.5.18','upgrade-0.5.19','restore-0.5.2'):
         print(json.dumps(desktop_update(legacy(),action)));return
     if action=='check':
         report=dry_run()

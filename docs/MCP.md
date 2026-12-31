@@ -1,6 +1,6 @@
 # Connect a local AI client to MemoryBridge
 
-[Windows download](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.19) · [Client compatibility](../README.md#client-compatibility) · [中文接入说明](MCP接入说明.md)
+[Windows download](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.20) · [Client compatibility](../README.md#client-compatibility) · [中文接入说明](MCP接入说明.md)
 
 The local MCP server gives a client five tools for shared notes and checkpoints. Hooks are a separate option for clients that send prompt or completion events. You can use the personal cabinet without either integration.
 

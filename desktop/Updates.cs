@@ -12,7 +12,7 @@ namespace MemoryBridge.Desktop;
 internal sealed partial class Desk
 {
     static readonly Version DesktopVersion=Version.Parse(typeof(Desk).Assembly.GetName().Version!.ToString(3));
-    const string EngineVersion="0.5.19";
+    const string EngineVersion="0.5.20";
     sealed record Release(Version Version,string Folder,string ManifestHash);
     static string LocalProject {
         get {

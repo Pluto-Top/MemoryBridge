@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF><ApplicationIcon>Bridge.ico</ApplicationIcon>
     <AssemblyName>记忆之桥</AssemblyName>
     <RootNamespace>MemoryBridge.Desktop</RootNamespace>
-    <Version>0.5.19</Version>
+    <Version>0.5.20</Version>
     <Product>MemoryBridge</Product>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

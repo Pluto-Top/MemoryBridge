@@ -213,7 +213,7 @@ internal sealed partial class Desk
             await Idle();
             await Snap("SettingsUsage");
             await Click("检查更新",right);
-            Check(OnUpdate("共享引擎可以更新")&&OnUpdate("0.4.3  →  0.5.19"),"settings detects an older engine");
+            Check(OnUpdate("共享引擎可以更新")&&OnUpdate("0.4.3  →  0.5.20"),"settings detects an older engine");
             toast.Visibility=Visibility.Collapsed;await Snap("UpdateAvailable");
             await Click("备份并更新",right);
             Check(veil.IsVisible&&File.Exists(enginePath)&&!File.Exists(backupPath),"update confirmation has no writes");
