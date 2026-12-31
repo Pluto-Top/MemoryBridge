@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="48" viewBox="0 0 280 48" role="img" aria-label="Download MemoryBridge v0.5.19 for Windows x64">
+  <rect width="280" height="48" rx="10" fill="#613DD0"/>
+  <path d="M25 13v15m-6-6 6 6 6-6M16 29v5h18v-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Segoe UI,Arial,sans-serif" font-weight="600" fill="white">
+    <text x="48" y="30" font-size="17">Windows x64</text>
+    <path stroke="#a794ea" d="M166 12v24"/>
+    <text x="179" y="29" font-size="14">v0.5.19 ZIP</text>
+  </g>
+</svg>

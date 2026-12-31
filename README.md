@@ -2,58 +2,85 @@
 
 # MemoryBridge (记忆之桥)
 
-**A local-first, privacy-guarded desktop memory cabinet & cross-client AI memory bridge for Windows.**
+**Switch AI assistants and pick up from the last saved checkpoint.**
 
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64-6D28D9?style=flat-square)](#requirements)
-[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square)](#requirements)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](#requirements)
-[![License: MIT](https://img.shields.io/badge/License-MIT-138457?style=flat-square)](LICENSE)
-[![Local First](https://img.shields.io/badge/Privacy-Local--First-0A9278?style=flat-square)](#security--privacy-model)
+[![Download MemoryBridge v0.5.19 for Windows x64](docs/windows-x64.svg)](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-Windows-x64.zip)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Release notes & checksums](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.19) · [简体中文](README.zh-CN.md) · [Connect an agent](docs/MCP.md) · [Roadmap](#roadmap) · [MIT license](LICENSE)
 
 </div>
 
----
+MemoryBridge keeps project decisions and progress on your Windows PC. Choose which agents can read or update shared notes. Personal cards live separately. The bridge needs no cloud database or API key. Your AI clients may have their own requirements.
 
-![MemoryBridge Desktop UI](docs/MemoryBridge-UI.png)
+## Try the Windows app
 
-## Why MemoryBridge?
+1. [Download the Windows x64 ZIP](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-Windows-x64.zip) (86.4 MiB). The app is unsigned. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/SHA256SUMS.txt) before running it.
+2. Select **Extract All** and double-click **`记忆之桥.exe`**. Keep the folders together. Python and .NET are included.
+3. Use the personal cabinet on its own, or [connect an agent](docs/MCP.md). Review its read and write permissions first. A client may send retrieved text to its model provider.
 
-Switching between multiple AI assistants (such as **Codex**, **Antigravity**, and **DeepSeek**) usually means repeating your design rules, preferences, and project progress over and over—or uploading entire chat logs to third-party cloud memory services.
+Moving the extracted folder changes client paths. Removing it leaves your data under `%LOCALAPPDATA%\MemoryBridge`. See [privacy and storage](#security--privacy-model).
 
-**MemoryBridge** stores and retrieves information on your Windows device. It has two separate components.
+## One poster, three agents
 
-1. **Personal Memory Cabinet (Windows WPF Desktop App)** — A calm, designer-friendly card box to write, confirm, version, compare conflicts, preview/copy safely without mutating originals, and create password-encrypted backups.
-2. **Cross-Client Shared Memory Engine (`sync/`)** — An optional local Python service for sharing preferences, decisions and project progress with authorized clients.
+![Atlas handoff. Codex saves the layout, Antigravity records a palette, and DeepSeek reads that print size still needs checking.](docs/handoff-en.gif)
 
-> **Before connecting an AI client** — An authorized client receives retrieved text and may send it to its model provider. Review its settings first. Use the personal cabinet on its own to keep cards outside this sharing flow.
+The Atlas poster is ready for a color pass. Codex saves the layout milestone. Antigravity reads it and records the new palette. DeepSeek sees that A3 dimensions still need verification and asks for a print proof. The agents exchange short updates. The artwork stays in the project folder.
 
-> **Standalone by design.** You can use the desktop cabinet completely on its own with zero external AI hooks or companion apps.
+<details>
+<summary><strong>See the actual Windows panel and replay the example</strong></summary>
 
----
+![Three states of the Windows sharing panel showing who last saved the Atlas checkpoint, the remaining work and the next step.](docs/windows-en.gif)
 
-## Key Features
+The Atlas poster is fictional. This GIF shows the actual v0.5.19 WPF panel in an isolated Windows test build. A local script called the MCP server under three agent IDs. No third-party clients or model accounts were used. The badge 进行中 means “in progress.”
 
-- **Local processing** — The Python engine uses local files and blocks specific socket operations. Connected clients have their own network and retention policies.
-- **Accurate Hybrid Retrieval** — Supports 2-character CJK terms, short technical/design acronyms (`UI`, `PDF`, `300dpi`), version numbers (`0.5.0`), lightweight synonym alignment, IDF-style rarity weighting, recency tie-breaking, weak-hit filtering, and deduplication.
-- **Automatic Per-Project Progress Sync** — Detects project progress updates naturally across conversations and overwrites stale progress slots per project without touching separate decision slots (e.g., color palette or typography).
-- **Zero-Handoff Changelog Sync** — Reads `CHANGES.md` during `release.py --register` (or `STATUS.md` files configured in `work/MemoryBridge-projects.json`) so other agents immediately see what changed and what passed testing without re-scanning source code.
-- **Transparent Decisions & One-Click Recovery** — Inspect why items were saved, updated, or skipped in **Sharing → Auto Decisions**; promote false negatives or forget items cleanly (forgotten previews are redacted automatically). Chat receipt queries return counts and categories only—never raw previews.
-- **Mid-Task Checkpoint Relay (`memory_checkpoint`)** — Automatically records active task starts and preserves interrupted progress (`quota_exhausted`, `rate_limit`, `error`, `cancelled`) with safe partial output recovery so another agent can immediately resume from `done / remaining / next_step`.
-- **Visual Local Usage & Quotas Card** — Shows 100% real local SQLite size, agent/decision/short-term rule limits, and a 24-hour auto-decision breakdown bar in **Settings** (never scrapes external account billing).
-- **Live Bilingual UI (`简体中文 / English`)** — Instant language switching saved locally without translating card contents.
-- **Polished Desktop Experience** — Win11 rounded corners, right-click context menus, floating quick-search window (`Ctrl + Shift + K`), one-time onboarding tour, quiet `F1` handbook, clean title bar with **Check Updates** & **Auto-Sync** tucked into **Settings**, and hover-following button rings that never leave sticky focus borders.
+From a source checkout with Python 3.11+, run the [example](examples/handoff.py). It creates its own temporary database and verifies each handoff without opening the desktop app.
 
----
+```powershell
+python -I -B -X utf8 examples\handoff.py
+```
 
-## Requirements
+</details>
 
-- **Windows 10 / 11 (x64)**
-- **.NET 10 SDK / Desktop Runtime** (for building/running the WPF desktop app & cabinet service)
-- **Python 3.11+ (3.12 recommended)** (for the local shared engine and tests)
+**What survives an interruption?** A saved checkpoint records completed work, open items, unverified results and the next step. A compatible hook can report an interruption. If the client stops without sending an event, the next agent can only recover what was already saved. Call `memory_checkpoint` at milestones and read `memory_projects` → `checkpoints` on the next client.
 
-## Quick Start
+## Client compatibility
+
+| Client | What we checked on Windows | What triggers an update |
+| --- | --- | --- |
+| Codex | Prompt and stop handlers tested with sample events | `UserPromptSubmit` can start a task. A matching `Stop` can report the final reply. |
+| Antigravity | `PreInvocation` handler tested | The pre-call hook can record a start. Save results explicitly via MCP when available. |
+| DeepSeek Harness | Local `dsh` adapter tested with sample input | The integration must pass `prompt` and `answer` events. |
+| GitHub Copilot CLI | MCP server handshake checked using the Copilot configuration | The client must call a write tool. |
+| Claude Code, Cursor, Gemini CLI, Cline | Desktop presets available. Client sessions unverified. | Configure the client and test `memory_status` before sharing. |
+
+These checks cover the bridge side. Host versions and event support vary. See the [MCP and hook guide](docs/MCP.md) for setup and troubleshooting.
+
+## Personal memory cabinet
+
+![MemoryBridge desktop cabinet with fictional cards](docs/MemoryBridge-UI.png)
+
+Keep private cards separate from the shared stream. Review version history, compare conflicting cards, preview a copy and create an encrypted backup of the cabinet.
+
+## How project progress works
+
+- **Recall** uses local search for short Chinese terms, technical abbreviations and version numbers. Relevant snippets are ranked and deduplicated.
+- **Project updates** can replace an earlier progress summary while preserving separate decisions. Automatic recognition depends on the client events and works best with explicit project names and Chinese progress reports.
+- **Release notes** can be registered with `release.py --register`. Connected clients can retrieve the summary on their next lookup when local sync is enabled.
+- **Review** saved and skipped items in the sharing panel. Pause sharing or change individual permissions at any time.
+
+## Roadmap
+
+Proposed work, subject to testing and feedback. These features are not included in v0.5.19.
+
+- **Client verification** — publish versioned results for complete save, interruption and resume sessions, starting with Codex and Copilot CLI.
+- **Bilingual checkpoints** — translate remaining status badges and test more English completion phrases.
+- **Portable setup** — test on a second clean Windows machine and improve path repair after moving the app.
+
+[Report a reproducible issue](https://github.com/Pluto-Top/MemoryBridge/issues) with the client version and fictional data. See [SECURITY.md](SECURITY.md) for sensitive reports.
+
+## Build from source
+
+For development on Windows 10/11 x64, install the .NET 10 SDK and Python 3.11+ (3.12 recommended). For the exact portable build, see `BUILD-Portable.md` in the [portable source archive](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-portable-source.zip).
 
 ```powershell
 # 1. Clone the repository
@@ -69,7 +96,7 @@ cd MemoryBridge
 
 ## Verification & Tests
 
-Run the full automated test suite locally (all tests run inside isolated temporary directories and never touch your personal data):
+Run these checks from the source directory after building. See [Windows CI](.github/workflows/ci.yml) for the full regression list.
 
 ```powershell
 # Shared memory engine tests (30 tests)
@@ -94,54 +121,13 @@ python -B -m unittest -v cabinet.tests.test_store
 .\verify-ui.ps1
 ```
 
-## Optional AI Agent Integration (MCP Server & Hooks)
+## Integration and configuration
 
-MemoryBridge works standalone out of the box, and supports **two** zero-dependency ways to connect any AI client:
-
-### Option A — Standard MCP Server (Recommended for Claude Desktop, Cursor, Windsurf, Cline)
-
-Open **MemoryBridge → Sharing → Add Agent**, pick a preset (e.g., `Claude Code`, `Cursor`, `Gemini CLI`, `Cline`), set read/write permissions, and copy the ready-to-paste **MCP JSON config**:
-
-```json
-{
-  "mcpServers": {
-    "memorybridge": {
-      "command": "python",
-      "args": ["-I", "-B", "-X", "utf8", "<path>/sync/mcp_server.py", "--agent", "claude"]
-    }
-  }
-}
-```
-
-Exposed local tools (all 5 enforce `local_only`, privacy filters, global pause, and per-agent switches):
-- `memory_search` — Find relevant shared notes & latest project progress
-- `memory_save` — Explicitly save a concise, non-sensitive note or progress update
-- `memory_checkpoint` — Save a mid-task checkpoint (`done`, `remaining`, `unverified`, `next_step`) or explicit completion report
-- `memory_projects` — List active projects and their latest synced summaries
-- `memory_status` — Inspect agent permissions & 24-hour counts (no raw previews)
-
-Full walkthrough: [docs/MCP接入说明.md](docs/MCP接入说明.md).
-
-### Option B — Generic CLI Hooks
-
-Point compatible local AI clients' pre-invocation / prompt hooks to `sync/bridge.py` using standard JSON stdin/stdout:
-
-```text
-python -I -B -X utf8 sync/bridge.py agent <id> <prompt|answer>
-```
-
-Supported `<host>` / `<event>` pairs:
-- `codex` — `UserPromptSubmit`, `Stop`
-- `antigravity` — `PreInvocation`
-- `dsh` — `prompt`, `answer`
-
-### Configuration via Environment Variables
-
-No machine-specific paths are hard-coded in the open-source build. Customize locations and display names as needed:
+[English setup and troubleshooting](docs/MCP.md) · [简体中文](docs/MCP接入说明.md)
 
 | Variable | Description | Default |
 | :--- | :--- | :--- |
-| `MB_PYTHON` | Path to Python executable | Auto-detected from `PATH` |
+| `MB_PYTHON` | Path to Python executable | Auto-detected by the desktop app |
 | `MB_HOOK_TOOLS` | Directory containing deployed hook scripts | `%LOCALAPPDATA%\MemoryBridge\Hooks` |
 | `MB_PROJECT_ROOT` | Workspace root for local release checks & auto-sync | `%USERPROFILE%\MemoryBridge\workspace` |
 | `MB_PILOT_REL` | Relative path (under home) for handoff lookup | `MemoryBridge/workspace` |
@@ -164,7 +150,8 @@ MemoryBridge/
 ├── desktop/          # Windows WPF desktop UI (Cards, Sharing, Settings, Updates, Guide, Tour)
 ├── cabinet/          # Local cabinet engine (.NET 10) + Python client & store tests
 ├── sync/             # Local-only cross-client memory engine, rules, deploy & tests
-├── docs/             # Architecture specs, design notes, and isolated UI screenshots
+├── docs/             # MCP guides, diagrams and Windows panel captures
+├── examples/         # Reproducible MCP handoff with a temporary database
 ├── notices/          # Third-party license notices (Apache-2.0, MIT)
 ├── .github/          # CI workflow & issue templates
 ├── build.ps1         # Release build script (cabinet + desktop)

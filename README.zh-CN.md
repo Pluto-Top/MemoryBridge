@@ -2,47 +2,85 @@
 
 # 记忆之桥（MemoryBridge）
 
-**一款在 Windows 本地保存卡片、按权限向 AI 客户端提供共享记忆的工具。**
+**换个 AI，从上次保存的进度接着做。**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [更新日志](CHANGELOG.md) · [安全说明](SECURITY.md) · [参与贡献](CONTRIBUTING.md)
+[![下载 Windows x64 免安装版 v0.5.19](docs/windows-x64.svg)](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-Windows-x64.zip)
+
+[发行说明与校验文件](https://github.com/Pluto-Top/MemoryBridge/releases/tag/v0.5.19) · [English](README.md) · [接入智能体](docs/MCP接入说明.md) · [开发路线图](#开发路线图) · [MIT 许可](LICENSE)
 
 </div>
 
----
+记忆之桥在 Windows 本机保存项目决定和进度。你能分别指定哪些智能体可以读取或更新共享记录。个人卡片独立存放。记忆之桥无需云端数据库或 API 密钥，接入的 AI 客户端可能另有要求。
 
-![记忆之桥界面演示（虚构数据）](docs/MemoryBridge-UI.png)
+## 直接使用免安装版
 
-## 为什么做记忆之桥？
+1. [下载 Windows x64 压缩包](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-Windows-x64.zip)（约 86.4 MiB）。程序尚未签名，运行前请按 [SHA256SUMS.txt](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/SHA256SUMS.txt) 核对压缩包的 SHA-256。
+2. 选择「全部解压」，保留所有子文件夹，双击 **`记忆之桥.exe`**。压缩包已包含 Python 和 .NET。
+3. 可以直接使用个人卡片箱。需要共享时，再按[接入说明](docs/MCP接入说明.md)配置智能体。先核对读写权限，外部客户端可能将收到的片段发送给模型服务商。
 
-在多个 AI 客户端（例如 **Codex**、**Antigravity**、**DeepSeek**）之间切换时，每次都要重复交代设计规范、个人偏好和项目最新进度，既打断思路，又容易把整段聊天都丢给云端。
+移动解压目录后，请更新客户端里的路径。删除程序文件夹后，数据仍保留在 `%LOCALAPPDATA%\MemoryBridge`。详见[隐私与存储](#隐私与存储)。
 
-**记忆之桥**在本机保存和检索资料。个人卡片箱与共享记忆分开存放。
+## 一张海报，三个智能体接力
 
-1. **桌面个人记忆卡片箱（Windows WPF）**：简洁清晰的卡片管理界面，支持版本历史、冲突对照、副本预览复制（不改原卡）、右键快捷菜单、随身浮窗（`Ctrl + Shift + K`）、一次性引导、安静的 `F1` 使用指南和口令加密备份。
-2. **跨客户端共享记忆引擎（`sync/`）** 根据授权记录偏好、决定和项目进展，并向接入的客户端返回相关片段。
+![Atlas 海报接力示意。Codex 保存排版进度，Antigravity 更新配色，DeepSeek 读到仍需核对的印刷尺寸。](docs/handoff-zh.gif)
 
-> **接入前请留意**　外部客户端可能把收到的片段随对话发往模型服务商。请先检查客户端设置。仅使用个人卡片箱时，无需接入 AI 客户端。
+Codex 记录排版已完成。Antigravity 接着配色，把「A3 印刷尺寸尚未核实」留在断点里。DeepSeek 读到这条记录后，把下一步更新为「索取打印样张」。它们交接的是几行进度，海报源文件仍留在项目目录。
 
-> **独立可用**：不接任何外部 AI 客户端、不装任何配套工具，也可以完整使用本地桌面卡片箱。
+<details>
+<summary><strong>查看 Windows 实机面板与本地复现步骤</strong></summary>
 
-## 核心特性
+![Windows 实机共享面板依次显示三个智能体写入的断点，保留未验证事项和下一步。](docs/windows-zh.gif)
 
-- **本机存储**　默认数据文件未加密，同一 Windows 用户下的其他程序可能读取。加密备份只覆盖个人卡片箱。过滤器会识别常见敏感信息，但仍可能漏检。请勿把密钥或私人资料放入共享输入。
-- **更精准的检索**：支持 2 字中文实词、短缩写（如 `UI`、`PDF`、`300dpi`）、版本号、轻量同义词对齐、IDF 稀有度权重、时间新近度优先、弱相关过滤与去重。
-- **全项目进展自动同步与覆盖**：聊天里提到任意项目的明确进展会自动按项目覆盖更新最新进度；`release.py --register` 会自动读取 `CHANGES.md` 同步「版本 + 改动摘要 + 测试结果」，无需手动发交接棒。
-- **自动判断记录**　未存为共享记忆的普通消息也可能留下最多 150 字的本地预览。日志最多保留 200 条，打开数据库时清理超过 7 天的记录。可在「共享与授权 → 自动判断」单独清空日志。忘记已存记录无法撤回已交给外部客户端的副本。
-- **中途断点接力（`memory_checkpoint`）**：开工自动记起点，遇到额度耗尽、限流、报错或取消自动封存中断现场（绝不默默清空），并在「多智能体共享」页直观显示「已做到 / 还剩 / 下一步」，支持一键标为已完成或清除。
-- **本地容量与用量可视化卡片**：在「设置」页展示 100% 真实的 SQLite 占用、智能体/日志/短期记忆规则上限，以及近 24 小时自动判断分布条（不抓取外部账号账单）。
-- **界面中英文实时切换（`简体中文 / English`）**：切换即生效并记住选择，不改动你的卡片正文。
-- **干净顺手的桌面交互**：「检查更新」与「自动同步本机项目进度」统一收进左侧 **「设置」** 页，右上角标题栏清爽简洁；按钮框框改为悬停跟随鼠标、点完不残留焦点框，卡片则保留选中紫色边框。
+Atlas 海报是虚构示例。这里展示的是 Windows 上 v0.5.19 测试构建的真实 WPF 面板。脚本在独立测试库中用三个智能体标识调用本地 MCP 服务，未登录第三方客户端，也没有调用模型。
 
-## 环境要求
+下载仓库源码后，在根目录使用 Python 3.11 或更高版本运行[接力示例](examples/handoff.py)。脚本使用临时目录，逐次核对读回的下一步，无需打开桌面程序。
 
-- **Windows 10 / 11 (x64)**
-- **.NET 10 SDK / Desktop Runtime**
-- **Python 3.11+（推荐 3.12）**
+```powershell
+python -I -B -X utf8 examples\handoff.py
+```
 
-## 快速上手
+</details>
+
+**突然中断能恢复到哪一步？** 断点可以记录已完成、剩余、未验证和下一步。支持中断回调的客户端可以报告中断。如果客户端直接退出，没有发出事件，就只能接续已保存的内容。建议在关键节点调用 `memory_checkpoint`，换端后用 `memory_projects` 查看 `checkpoints`。
+
+## 智能体兼容性
+
+| 客户端 | Windows 上的核验范围 | 何时记录进度 |
+| --- | --- | --- |
+| Codex | 已用样例事件测试提问和结束处理 | `UserPromptSubmit` 可记录开工，配对的 `Stop` 可回传最终答复。 |
+| Antigravity | 已测试 `PreInvocation` 处理 | 这个回调只发生在调用前。若已配置 MCP，可主动补存成果。 |
+| DeepSeek Harness | 已用样例输入测试本地 `dsh` 适配器 | 集成端需要回传 `prompt` 和 `answer` 事件。 |
+| GitHub Copilot CLI | 已按 Copilot 配置验证 MCP 服务握手 | 客户端调用写入工具后才会保存。 |
+| Claude Code、Cursor、Gemini CLI、Cline | 已提供桌面预设，尚未逐一验证客户端会话 | 配置后先调用 `memory_status` 检查权限。 |
+
+以上核验针对记忆之桥一侧。不同客户端版本提供的事件可能不同。配置和排错方法见 [MCP 与 Hook 接入说明](docs/MCP接入说明.md)。
+
+## 个人记忆卡片箱
+
+![使用虚构卡片的记忆之桥桌面界面](docs/MemoryBridge-UI.png)
+
+个人卡片与共享记录分开存放。可以查看历史版本、对照冲突、预览副本，也可以为个人卡片箱创建加密备份。
+
+## 项目进度如何更新
+
+- **检索**支持中文短词、技术缩写和版本号。引擎在本机按相关性排序、去重，再提供命中的片段。
+- **项目更新**可以覆盖上一次进度，同时保留独立记录的设计决定。自动识别受客户端事件限制，目前更适合明确写出项目名的中文汇报。
+- **版本简报**可通过 `release.py --register` 登记。开启本机自动同步后，接入端在下次查询时可读取摘要。
+- **记录管理**支持查看保存和跳过的原因、暂停共享，以及单独修改每个智能体的读写权限。
+
+## 开发路线图
+
+以下是待评估的方向，顺序会根据测试和反馈调整，暂未包含在 v0.5.19 中。
+
+- **客户端实测**。从 Codex 和 Copilot CLI 开始，记录客户端版本和保存、中断、接续的完整验证结果。
+- **中英文断点**。补齐英文状态标签，增加英文完成句式的识别测试。
+- **免安装体验**。在第二台全新 Windows 电脑上复测，改进移动目录后的路径修复提示。
+
+欢迎用虚构数据和客户端版本[反馈可复现的问题](https://github.com/Pluto-Top/MemoryBridge/issues)。敏感问题请参阅[安全说明](SECURITY.md)。
+
+## 从源码构建
+
+开发环境为 Windows 10 或 11 x64、.NET 10 SDK 和 Python 3.11 以上版本（推荐 3.12）。如需复现免安装包，请查看[免安装版源码包](https://github.com/Pluto-Top/MemoryBridge/releases/download/v0.5.19/MemoryBridge-v0.5.19-portable-source.zip)内的 `BUILD-Portable.md`。
 
 ```powershell
 # 1. 克隆仓库
@@ -58,7 +96,7 @@ cd MemoryBridge
 
 ## 自动化测试
 
-所有测试均在隔离临时目录内运行，不会触碰你的个人数据：
+构建后可在仓库根目录运行以下检查。完整回归列表见 [Windows CI](.github/workflows/ci.yml)。
 
 ```powershell
 # 共享引擎测试（30 项）
@@ -83,31 +121,23 @@ python -B -m unittest -v cabinet.tests.test_store
 .\verify-ui.ps1
 ```
 
-## 可选：接入任意 AI 智能体（MCP Server & Hook）
+## 接入与配置
 
-记忆之桥可完全独立使用，也提供 **两种零依赖** 方式接入任意 AI 客户端：
-
-### 方式一：标准 MCP Server（推荐，一键挂载 Claude Desktop / Cursor / Windsurf / Cline）
-
-打开 **「共享与授权 → 添加智能体」**，选好预设模板和读写权限，直接点击 **「复制 JSON」** 粘进客户端 MCP 配置即可（提供 `memory_search`、`memory_save`、`memory_checkpoint`、`memory_projects`、`memory_status` 五个本地工具）。
-
-完整图文说明：[docs/MCP接入说明.md](docs/MCP接入说明.md)。
-
-### 方式二：通用 CLI Hook
-
-```text
-python -I -B -X utf8 sync/bridge.py agent <id> <prompt|answer>
-```
-
-无需修改任何源码，通过环境变量即可自由配置：
+[中文接入说明](docs/MCP接入说明.md) · [English guide](docs/MCP.md)
 
 | 变量 | 说明 | 默认值 |
 | :--- | :--- | :--- |
-| `MB_PYTHON` | Python 可执行文件路径 | 自动从 `PATH` 查找 |
+| `MB_PYTHON` | Python 可执行文件路径 | 由桌面程序自动查找 |
 | `MB_HOOK_TOOLS` | 已部署的 Hook 脚本目录 | `%LOCALAPPDATA%\MemoryBridge\Hooks` |
 | `MB_PROJECT_ROOT` | 本地新版检查与自动同步根目录 | `%USERPROFILE%\MemoryBridge\workspace` |
 | `MB_PILOT_REL` | 交接单相对路径（相对于用户目录） | `MemoryBridge/workspace` |
 | `MB_NAME_CODEX` / `MB_NAME_ANTIGRAVITY` / `MB_NAME_DSH` | 客户端显示名 | `Codex` / `Antigravity` / `DeepSeek` |
+
+## 隐私与存储
+
+- 默认数据文件不加密，同一 Windows 用户下的其他程序可能读取它们。加密备份仅覆盖个人卡片箱。
+- 过滤器可能漏检，请勿输入密钥或私人资料。被跳过的消息也可能留下最多 150 字的本地判断预览。日志最多保留 200 条，打开数据库时清理超过 7 天的记录。可在「自动判断」中单独清空。
+- 暂停会停止自动记录和召回。忘记已存记录无法撤回其他客户端已经收到的副本。
 
 ## 许可协议
 
