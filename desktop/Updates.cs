@@ -124,7 +124,7 @@ internal sealed partial class Desk
             }catch(UserNotice e){issue=e.Message;}
             catch{issue="检查未完成，请确认共享组件完整后重试。";}
         }finally{right.IsEnabled=middle.IsEnabled=side.IsEnabled=true;}
-        bool available=current is "0.4.2" or "0.4.3" or "0.4.4" or "0.4.6" or "0.4.7a" or "0.5.2" or "0.5.3" or "0.5.3a" or "0.5.4" or "0.5.5" or "0.5.11" or "0.5.12" or "0.5.13" or "0.5.14" or "0.5.15" or "0.5.16" or "0.5.17" or "0.5.18";
+        bool available=current is "0.4.2" or "0.4.3" or "0.4.4" or "0.4.6" or "0.4.7a" or "0.5.2" or "0.5.3" or "0.5.3a" or "0.5.4" or "0.5.5" or "0.5.11" or "0.5.12" or "0.5.13" or "0.5.14" or "0.5.15" or "0.5.16" or "0.5.17" or "0.5.18" or "0.5.19";
         if(issue=="")issue=current switch{
             "previous"=>"正在使用旧共享。首次切换请用随附的共享设置工具。",
             "missing"=>"未检测到旧版适配器。新用户可直接在「共享与授权」配置 MCP 或 Hook。",
