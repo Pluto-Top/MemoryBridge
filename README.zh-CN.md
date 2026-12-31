@@ -24,7 +24,7 @@
 
 ![Atlas 海报接力示意。Codex 保存排版进度，Antigravity 更新配色，DeepSeek 读到仍需核对的印刷尺寸。](docs/handoff-zh.gif)
 
-Codex 记录排版已完成。Antigravity 接着配色，把「A3 印刷尺寸尚未核实」留在断点里。DeepSeek 读到这条记录后，把下一步更新为「索取打印样张」。它们交接的是几行进度，海报源文件仍留在项目目录。
+Codex 记录排版已完成。Antigravity 接着配色，把「A3 印刷尺寸尚未核实」留在断点里。动图最后一帧由 DeepSeek 读到这条记录；展开下方实机面板，可以看到它进一步把下一步更新为「索取打印样张」。它们交接的是几行进度，海报源文件仍留在项目目录。
 
 <details>
 <summary><strong>查看 Windows 实机面板与本地复现步骤</strong></summary>
@@ -52,6 +52,7 @@ python -I -B -X utf8 examples\handoff.py
 | DeepSeek Harness | 已用样例输入测试本地 `dsh` 适配器 | 集成端需要回传 `prompt` 和 `answer` 事件。 |
 | GitHub Copilot CLI | 已按 Copilot 配置验证 MCP 服务握手 | 客户端调用写入工具后才会保存。 |
 | Claude Code、Cursor、Gemini CLI、Cline | 已提供桌面预设，尚未逐一验证客户端会话 | 配置后先调用 `memory_status` 检查权限。 |
+| Claude Desktop、Windsurf | 接入说明含配置示例，尚未逐一验证客户端会话 | 配置后先调用 `memory_status` 检查权限。 |
 
 以上核验针对记忆之桥一侧。不同客户端版本提供的事件可能不同。配置和排错方法见 [MCP 与 Hook 接入说明](docs/MCP接入说明.md)。
 
@@ -135,9 +136,27 @@ python -B -m unittest -v cabinet.tests.test_store
 
 ## 隐私与存储
 
-- 默认数据文件不加密，同一 Windows 用户下的其他程序可能读取它们。加密备份仅覆盖个人卡片箱。
-- 过滤器可能漏检，请勿输入密钥或私人资料。被跳过的消息也可能留下最多 150 字的本地判断预览。日志最多保留 200 条，打开数据库时清理超过 7 天的记录。可在「自动判断」中单独清空。
-- 暂停会停止自动记录和召回。忘记已存记录无法撤回其他客户端已经收到的副本。
+- **双库隔离**：个人卡片箱（`%LOCALAPPDATA%\MemoryBridge\Cabinet`）与共享记忆库（`%LOCALAPPDATA%\MemoryBridge\Shared\share.sqlite3`）分开存放。默认数据文件不加密，同一 Windows 用户下的其他程序可能读取它们。加密备份（`.mbx`）仅覆盖个人卡片箱。
+- **过滤与日志**：过滤器可能漏检，请勿输入密钥或私人资料。被跳过的消息也可能留下最多 150 字的本地判断预览。日志最多保留 200 条，打开数据库时清理超过 7 天的记录。可在「自动判断」中单独清空。
+- **暂停与遗忘**：暂停会停止自动记录和召回。忘记已存记录无法撤回其他客户端已经收到的副本。
+
+完整边界与漏洞反馈方式见 [SECURITY.md](SECURITY.md)。
+
+## 项目结构
+
+```text
+MemoryBridge/
+├── desktop/          # Windows WPF 桌面端界面（卡片箱、共享与授权、设置、更新、指南与引导）
+├── cabinet/          # 本地卡片箱引擎（.NET 10）+ Python 客户端与存储测试
+├── sync/             # 本机跨客户端共享记忆引擎、规则、部署与测试
+├── docs/             # 中英文接入说明、示意图与 Windows 实机面板截图
+├── examples/         # 使用临时数据库的可复现三身份 MCP 接力示例
+├── notices/          # 第三方许可声明（Apache-2.0、MIT）
+├── .github/          # CI 工作流与 Issue 模板
+├── build.ps1         # 发行构建脚本（卡片箱 + 桌面端）
+├── verify-ui.ps1     # 桌面端 UI 自动化校验脚本（91 项）
+└── release.py        # 本地版本登记与更新摘要自动同步脚本
+```
 
 ## 许可协议
 
