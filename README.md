@@ -24,7 +24,7 @@ Moving the extracted folder changes client paths. Removing it leaves your data u
 
 ![Atlas handoff. Codex saves the layout, Antigravity records a palette, and DeepSeek reads that print size still needs checking.](docs/handoff-en.gif)
 
-The Atlas poster is ready for a color pass. Codex saves the layout milestone. Antigravity reads it and records the new palette. DeepSeek sees that A3 dimensions still need verification and asks for a print proof. The agents exchange short updates. The artwork stays in the project folder.
+The Atlas poster is ready for a color pass. Codex saves the layout milestone. Antigravity reads it and records the new palette. In the animation, DeepSeek reads the handoff note; expand the Windows panel below to see it update the next step to request a print proof. The agents exchange short updates. The artwork stays in the project folder.
 
 <details>
 <summary><strong>See the actual Windows panel and replay the example</strong></summary>
